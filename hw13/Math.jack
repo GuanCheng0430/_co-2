@@ -1,0 +1,81 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/12/Math.jack
+class Math {
+    static Array powers;
+
+    function void init() {
+        var int i, bit;
+        let powers = Array.new(16);
+        let bit = 1;
+        while (i < 16) {
+            let powers[i] = bit;
+            let bit = bit + bit;
+            let i = i+1;
+        }
+        return;
+    }
+
+    function int multiply(int x, int y) {
+        var int i, product;
+        while (i < 16) {
+            if (~((y & powers[i]) = 0)) {
+                let product = product + x;
+            }
+            let x = x+x;
+            let i = i+1;
+        }
+        return product;
+    }
+
+    function int divide(int x, int y) {
+        var int sum, step, result;
+        var boolean negative;
+        if (y = 0) { do Sys.error(3); }
+        let negative = ~((x < 0) = (y < 0));
+        if (x > 0) { let x = -x; }
+        if (y > 0) { let y = -y; }
+        while (~(x > y)) {
+            let sum = y;
+            let step = 1;
+            while ((~(sum < -16384)) & (~(x > (sum+sum)))) {
+                let sum = sum+sum;
+                let step = step+step;
+            }
+            let x = x-sum;
+            let result = result+step;
+        }
+        if (negative) { return -result; }
+        return result;
+    }
+
+    function int sqrt(int x) {
+        var int i, root, trial;
+        if (x < 0) { do Sys.error(4); }
+        let i = 7;
+        while (~(i < 0)) {
+            let trial = root + powers[i];
+            if (trial < 182) {
+                if (~((trial * trial) > x)) { let root = trial; }
+            }
+            let i = i-1;
+        }
+        return root;
+    }
+
+    function int max(int a, int b) {
+        if (a > b) { return a; }
+        return b;
+    }
+
+    function int min(int a, int b) {
+        if (a < b) { return a; }
+        return b;
+    }
+
+    function int abs(int x) {
+        if (x < 0) { return -x; }
+        return x;
+    }
+}

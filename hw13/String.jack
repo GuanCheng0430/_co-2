@@ -1,0 +1,89 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/12/String.jack
+class String {
+    field Array data;
+    field int used, capacity;
+
+    constructor String new(int maxLength) {
+        if (maxLength < 0) { do Sys.error(14); }
+        let capacity = maxLength;
+        let used = 0;
+        let data = Array.new(Math.max(1, capacity));
+        return this;
+    }
+
+    method void dispose() {
+        do data.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method int length() {
+        return used;
+    }
+
+    method char charAt(int j) {
+        if ((j < 0) | (~(j < used))) { do Sys.error(15); }
+        return data[j];
+    }
+
+    method void setCharAt(int j, char c) {
+        if ((j < 0) | (~(j < used))) { do Sys.error(16); }
+        let data[j] = c;
+        return;
+    }
+
+    method String appendChar(char c) {
+        if (used = capacity) { do Sys.error(17); }
+        let data[used] = c;
+        let used = used+1;
+        return this;
+    }
+
+    method void eraseLastChar() {
+        if (used = 0) { do Sys.error(18); }
+        let used = used-1;
+        return;
+    }
+
+    method int intValue() {
+        var int i, v, c;
+        var boolean neg;
+        if (used = 0) { return 0; }
+        let neg = (data[0] = 45);
+        if (neg) { let i = 1; }
+        while (i < used) {
+            let c = data[i];
+            if ((c < 48) | (c > 57)) { let i = used; }
+            else {
+                let v = (v * 10) - (c-48);
+                let i = i+1;
+            }
+        }
+        if (neg) { return v; }
+        return -v;
+    }
+
+    method void digits(int n) {
+        var int q;
+        let q = n / 10;
+        if (~(q = 0)) { do digits(q); }
+        if (used = capacity) { do Sys.error(19); }
+        do appendChar(48 - (n - (q*10)));
+        return;
+    }
+
+    method void setInt(int val) {
+        let used = 0;
+        if (val < 0) { do appendChar(45); }
+        else { let val = -val; }
+        do digits(val);
+        return;
+    }
+
+    function char newLine() { return 128; }
+    function char backSpace() { return 129; }
+    function char doubleQuote() { return 34; }
+}

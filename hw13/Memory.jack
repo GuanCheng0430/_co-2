@@ -1,0 +1,77 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/12/Memory.jack
+class Memory {
+    static Array ram;
+    static int head;
+
+    function void init() {
+        let ram = 0;
+        let head = 2048;
+        let ram[2048] = 14334;
+        let ram[2049] = 0;
+        return;
+    }
+
+    function int peek(int address) {
+        return ram[address];
+    }
+
+    function void poke(int address, int value) {
+        let ram[address] = value;
+        return;
+    }
+
+    function int alloc(int size) {
+        var int prev, p, free, next;
+        if (size < 1) { do Sys.error(5); }
+        let p = head;
+        while (~(p = 0)) {
+            if (~(ram[p] < size)) {
+                let next = ram[p+1];
+                if (ram[p] > (size+2)) {
+                    let free = (p+size)+2;
+                    let ram[free] = (ram[p]-size)-2;
+                    let ram[free+1] = next;
+                    let ram[p] = size;
+                    let next = free;
+                }
+                if (prev = 0) { let head = next; }
+                else { let ram[prev+1] = next; }
+                let ram[p+1] = 0;
+                return p+2;
+            }
+            let prev = p;
+            let p = ram[p+1];
+        }
+        do Sys.error(6);
+        return 0;
+    }
+
+    function void deAlloc(Array o) {
+        var int p, prev, next;
+        let p = o-2;
+        let next = head;
+        while ((next > 0) & (next < p)) {
+            let prev = next;
+            let next = ram[next+1];
+        }
+        let ram[p+1] = next;
+        if (((p+2)+ram[p]) = next) {
+            let ram[p] = (ram[p]+ram[next])+2;
+            let ram[p+1] = ram[next+1];
+        }
+        if (prev = 0) {
+            let head = p;
+        } else {
+            if (((prev+2)+ram[prev]) = p) {
+                let ram[prev] = (ram[prev]+ram[p])+2;
+                let ram[prev+1] = ram[p+1];
+            } else {
+                let ram[prev+1] = p;
+            }
+        }
+        return;
+    }
+}

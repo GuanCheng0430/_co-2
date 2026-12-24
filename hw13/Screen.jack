@@ -1,0 +1,121 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/12/Screen.jack
+class Screen {
+    static Array video, mask;
+    static boolean black;
+
+    function void init() {
+        var int i, bit;
+        let video = 16384;
+        let black = true;
+        let mask = Array.new(16);
+        let bit = 1;
+        while (i < 16) {
+            let mask[i] = bit;
+            let bit = bit+bit;
+            let i = i+1;
+        }
+        do Screen.clearScreen();
+        return;
+    }
+
+    function void clearScreen() {
+        var int i;
+        while (i < 8192) {
+            let video[i] = 0;
+            let i = i+1;
+        }
+        return;
+    }
+
+    function void setColor(boolean b) {
+        let black = b;
+        return;
+    }
+
+    function void drawPixel(int x, int y) {
+        var int k, bit;
+        if (((x < 0) | (x > 511)) | ((y < 0) | (y > 255))) {
+            do Sys.error(7);
+        }
+        let k = (y*32)+(x/16);
+        let bit = mask[x & 15];
+        if (black) { let video[k] = video[k] | bit; }
+        else { let video[k] = video[k] & (~bit); }
+        return;
+    }
+
+    function void drawLine(int x1, int y1, int x2, int y2) {
+        var int dx, dy, sx, sy, error, twice;
+        let dx = Math.abs(x2-x1);
+        let dy = -Math.abs(y2-y1);
+        let sx = 1;
+        let sy = 1;
+        if (x1 > x2) { let sx = -1; }
+        if (y1 > y2) { let sy = -1; }
+        let error = dx+dy;
+        while (true) {
+            do Screen.drawPixel(x1, y1);
+            if ((x1=x2) & (y1=y2)) { return; }
+            let twice = error+error;
+            if (~(twice < dy)) {
+                let error = error+dy;
+                let x1 = x1+sx;
+            }
+            if (~(twice > dx)) {
+                let error = error+dx;
+                let y1 = y1+sy;
+            }
+        }
+        return;
+    }
+
+    function void span(int x1, int x2, int y) {
+        var int addr, word;
+        if (black) { let word = -1; }
+        while (((x1 & 15) > 0) & (~(x1 > x2))) {
+            do Screen.drawPixel(x1,y);
+            let x1 = x1+1;
+        }
+        let addr = (y*32)+(x1/16);
+        while (~((x1+15) > x2)) {
+            let video[addr] = word;
+            let addr = addr+1;
+            let x1 = x1+16;
+        }
+        while (~(x1 > x2)) {
+            do Screen.drawPixel(x1,y);
+            let x1 = x1+1;
+        }
+        return;
+    }
+
+    function void drawRectangle(int x1, int y1, int x2, int y2) {
+        if ((x1 < 0) | (x2 > 511) | (y1 < 0) | (y2 > 255) | (x1 > x2) | (y1 > y2)) {
+            do Sys.error(9);
+        }
+        while (~(y1 > y2)) {
+            do Screen.span(x1,x2,y1);
+            let y1 = y1+1;
+        }
+        return;
+    }
+
+    function void drawCircle(int x, int y, int r) {
+        var int dy, w, square;
+        if ((r < 0) | (r > 181)) { do Sys.error(13); }
+        if (((x-r) < 0) | ((x+r) > 511) | ((y-r) < 0) | ((y+r) > 255)) {
+            do Sys.error(12);
+        }
+        let dy = -r;
+        let square = r*r;
+        while (~(dy > r)) {
+            let w = Math.sqrt(square-(dy*dy));
+            do Screen.span(x-w,x+w,y+dy);
+            let dy = dy+1;
+        }
+        return;
+    }
+}
