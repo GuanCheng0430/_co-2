@@ -1,0 +1,82 @@
+class Main {
+    function void main() {
+        var int target, value, key, round;
+        let target = 11;
+        do Screen.clearScreen();
+        do Output.moveCursor(1, 2);
+        do Output.printString("BIT MATCH     1 - 4: flip    SPACE: check    Q: quit");
+        while (round < 5) {
+            do Main.number(4, 12, target);
+            do Main.number(4, 41, round);
+            do Output.moveCursor(4, 4);
+            do Output.printString("Target:");
+            do Output.moveCursor(4, 34);
+            do Output.printString("Score:");
+            do Main.draw(value);
+            let key = 0;
+            while (key = 0) { let key = Keyboard.keyPressed(); }
+            while (~(Keyboard.keyPressed() = 0)) { }
+            if ((key = 81) | (key = 113)) { return; }
+            if ((key > 48) & (key < 53)) {
+                let value = Main.flip(value, key-48);
+            }
+            if (key = 32) {
+                do Output.moveCursor(20, 24);
+                if (value = target) {
+                    let round = round+1;
+                    let target = ((target*5)+1) & 15;
+                    let value = 0;
+                    do Output.printString("Correct!   ");
+                } else {
+                    do Output.printString("Try again  ");
+                }
+            }
+        }
+        do Screen.clearScreen();
+        do Output.moveCursor(10, 22);
+        do Output.printString("5 / 5   Well done!");
+        return;
+    }
+
+    function int flip(int value, int key) {
+        var int mask;
+        let mask = 1;
+        while (key < 4) {
+            let mask = mask+mask;
+            let key = key+1;
+        }
+        if ((value & mask) = 0) { return value+mask; }
+        return value-mask;
+    }
+
+    function void number(int row, int col, int n) {
+        do Output.moveCursor(row,col);
+        do Output.printInt(n);
+        do Output.printChar(32);
+        return;
+    }
+
+    function void draw(int value) {
+        var int x, i, weight;
+        let weight = 8;
+        let x = 56;
+        while (i < 4) {
+            do Screen.setColor(true);
+            do Screen.drawRectangle(x,86,x+75,150);
+            if ((value & weight) = 0) {
+                do Screen.setColor(false);
+                do Screen.drawRectangle(x+3,89,x+72,147);
+            }
+            do Main.number(6, (x/8)+4, weight);
+            do Main.number(15,(x/8)+4,i+1);
+            let weight = weight/2;
+            let i = i+1;
+            let x = x+104;
+        }
+        do Screen.setColor(true);
+        do Output.moveCursor(18,23);
+        do Output.printString("Value:");
+        do Main.number(18,30,value);
+        return;
+    }
+}
