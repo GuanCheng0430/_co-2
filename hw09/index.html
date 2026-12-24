@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bit Match｜四位元練習</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f7f1;font:16px/1.5 system-ui,sans-serif;color:#112f2c;min-height:96vh;display:grid;place-items:center;margin:0}
+main{width:min(92%,590px);padding:32px 0}header,footer,section{display:flex;align-items:center;justify-content:space-between}header{border-bottom:2px solid;padding-bottom:16px}h1{font-size:27px;margin:0;letter-spacing:-1px}h1 span{color:#137662}h2{font-size:16px;font-weight:500;margin:0 0 4px}
+strong{font:600 clamp(52px,12vw,78px)/1.1 ui-monospace,monospace;letter-spacing:-.06em}section{margin:36px 0 22px}section div:last-child{text-align:right}#value{color:#137662}progress{width:104px;height:8px;accent-color:#127b64}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,14px)}
+button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:1px solid #a2b7b0;border-radius:13px;padding:13px 6px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #9a5624;outline-offset:4px}
+#board button{display:grid;place-items:center;gap:12px;min-height:140px;background:#fff}
+#board b{font:600 42px ui-monospace,monospace}
+#board button[aria-pressed=true]{background:#105847;color:white;border-color:#105847}
+small{font-size:14px}#total{min-height:35px;margin:22px 0 6px;text-align:center;font:600 20px ui-monospace,monospace}
+#hint{text-align:center;min-height:26px;margin:0 0 25px;color:#405956}
+footer{gap:12px}footer button{padding:14px;min-width:100px;border-color:#123d36;font-weight:600}
+#check{flex:1;background:#103c33;color:white}
+@media(max-width:420px){#board button{min-height:125px}small{font-size:12px}h1{font-size:24px}progress{width:64px}}
+</style>
+<main>
+<header><h1>Bit <span>Match</span></h1><div>得分 <b id="score">0</b> / 5　<progress value="0" max="5" aria-label="得分"></progress></div></header>
+<section><div><h2>目標數字</h2><strong id="target">11</strong></div><div><h2>目前數值</h2><strong id="value">0</strong></div></section>
+<div id="board"></div>
+<p id="total"></p>
+<p id="hint" role="status">點選位元或按 1～4，湊出目標數字。</p>
+<footer><button id="reset">重來</button><button id="check">核對答案</button></footer>
+</main>
+<script>
+const find=id=>document.getElementById(id)
+const weights=[8,4,2,1]
+let goal=11,n=0,score=0
+const bits=weights.map((w,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<small>權重 '+w+'</small><b></b><small>按鍵 '+(i+1)+'</small>'
+ b.onclick=()=>{n^=w;render('調整好後，按空白鍵或「核對答案」。')}
+ find('board').append(b)
+ return b
+})
+function render(msg){
+ const done=score===5
+ for(const [i,b] of bits.entries()){
+   const on=Boolean(weights[i]&n)
+   b.setAttribute('aria-pressed',on)
+   b.querySelector('b').textContent=Number(on)
+   b.disabled=done
+ }
+ find('score').textContent=score
+ document.querySelector('progress').value=score
+ find('value').textContent=n
+ find('target').textContent=goal
+ find('total').textContent=(weights.filter(w=>n&w).join(' + ')||'0')+' = '+n
+ find('hint').textContent=msg
+ find('check').textContent=done?'再玩一次':'核對答案'
+}
+function reset(){goal=11;score=0;n=0;render('點選位元或按 1～4，湊出目標數字。')}
+function check(){
+ if(score===5)return reset()
+ if(n!==goal)return render('還差 '+Math.abs(goal-n)+'，試著'+(n>goal?'關掉':'打開')+'一個位元。')
+ score++
+ if(score===5)return render('五題全對！')
+ goal=(goal*5+1)&15;n=0
+ render('答對了！換下一題。')
+}
+find('check').onclick=check
+find('reset').onclick=reset
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ if(/^[1-4]$/.test(e.key))bits[Number(e.key)-1].click()
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();check()}
+})
+reset()
+</script>
+</html>
