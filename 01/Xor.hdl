@@ -13,5 +13,8 @@ CHIP Xor {
     OUT out;
 
     PARTS:
-    // Put your code here:
+    Nand(a=a, b=b, out=n);
+    Nand(a=a, b=n, out=p);
+    Nand(a=b, b=n, out=q);
+    Nand(a=p, b=q, out=out);
 }
