@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 
-push = ['@SP', 'A=M', 'M=D', '@SP', 'M=M+1']
+push = ['@SP', 'AM=M+1', 'A=A-1', 'M=D']
 pop = ['@SP', 'AM=M-1', 'D=M']
 base = {'local':'LCL', 'argument':'ARG', 'this':'THIS', 'that':'THAT'}
 binary = {'add':'D+M', 'sub':'M-D', 'and':'D&M', 'or':'D|M'}
@@ -11,6 +11,8 @@ def memory(op, seg, n, name):
     if n < 0 or n > 32767:
         raise ValueError(n)
     if seg == 'constant' and op == 'push':
+        if n in (0,1):
+            return ['@SP','AM=M+1','A=A-1',f'M={n}']
         return [f'@{n}', 'D=A'] + push
     if seg in base:
         address = [f'@{n}', 'D=A', '@'+base[seg]]

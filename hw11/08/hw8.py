@@ -5,11 +5,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / '07'))
 from hw7 import commands, push, pop, translate
 
 def call(name, n, label):
-    code = ['@'+label,'D=A'] + push
+    return [f'@{n}','D=A','@R13','M=D','@'+name,'D=A','@R14','M=D',
+            '@'+label,'D=A','@VM$CALL','0;JMP','('+label+')']
+
+def enter():
+    code = ['(VM$CALL)'] + push
     for reg in ('LCL','ARG','THIS','THAT'):
         code += ['@'+reg,'D=M'] + push
-    code += ['@SP','D=M',f'@{5+n}','D=D-A','@ARG','M=D',
-             '@SP','D=M','@LCL','M=D','@'+name,'0;JMP','('+label+')']
+    code += ['@SP','D=M','@LCL','M=D','@5','D=D-A','@R13','D=D-M',
+             '@ARG','M=D','@R14','A=M','0;JMP']
     return code
 
 def restore():
@@ -47,10 +51,11 @@ def build(path, bootstrap=None):
             elif op == 'call':
                 code += call(args[0],int(args[1]),'VM$RET'+str(len(code)))
             elif op == 'return':
-                code += restore()
+                code += ['@VM$RETURN','0;JMP']
             else:
                 code += translate(op,args,file.stem,len(code))
     code += ['(VM$END)','@VM$END','0;JMP']
+    code += enter() + ['(VM$RETURN)'] + restore()
     out.write_text('\n'.join(code)+'\n')
     return out
 
