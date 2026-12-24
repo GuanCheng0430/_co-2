@@ -27,5 +27,11 @@ CHIP Memory {
     OUT out[16];
 
     PARTS:
-    // Put your code here:
+    DMux(in=load, sel=address[14], a=ramWrite, b=ioWrite);
+    DMux(in=ioWrite, sel=address[13], a=screenWrite, b=unused);
+    RAM16K(in=in, load=ramWrite, address=address[0..13], out=ram);
+    Screen(in=in, load=screenWrite, address=address[0..12], out=screen);
+    Keyboard(out=key);
+    Mux16(a=screen, b=key, sel=address[13], out=io);
+    Mux16(a=ram, b=io, sel=address[14], out=out);
 }
